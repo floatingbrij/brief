@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+_dev.out.log
+_dev.err.log
+.*.out.log
+.*.err.log

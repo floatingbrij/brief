@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brief — Intelligence desk for everything you don't have time to read</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Manila folder palette: warm, slightly under-saturated. */
+        --manila: oklch(89% 0.04 80);
+        --manila-deep: oklch(82% 0.05 78);
+        --paper: oklch(96% 0.014 78);
+        --ink: oklch(20% 0.018 60);
+        --ink-soft: oklch(34% 0.015 60);
+        --ink-faint: oklch(52% 0.012 60);
+        --rule: oklch(72% 0.024 78);
+        --stamp: oklch(48% 0.18 30);
+        --stamp-soft: oklch(86% 0.07 30);
+        --redact: oklch(18% 0.012 60);
+
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+        --serif: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { background: var(--manila); }
+      body {
+        margin: 0;
+        background: var(--manila);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 17px;
+        line-height: 1.55;
+        font-variation-settings: "opsz" 14;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Manila folder fiber texture */
+      body::before {
+        content: "";
+        position: fixed; inset: 0;
+        pointer-events: none; z-index: 0;
+        background-image:
+          repeating-linear-gradient(0deg, oklch(76% 0.04 78 / 0.10) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(90deg, oklch(76% 0.04 78 / 0.10) 0 1px, transparent 1px 4px);
+        opacity: 0.6;
+      }
+      .container { position: relative; z-index: 1; }
+
+      /* Header — file label */
+      .filelabel {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 24px;
+        padding: 14px clamp(20px, 4vw, 56px);
+        border-bottom: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        align-items: center;
+      }
+      .filelabel .center {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 18px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .filelabel .center b { color: var(--stamp); }
+      .filelabel .right { text-align: right; }
+
+      /* Top class strip */
+      .classification {
+        text-align: center;
+        background: var(--ink);
+        color: var(--manila);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.36em;
+        padding: 6px 12px;
+        text-transform: uppercase;
+      }
+
+      .page { max-width: 1280px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 56px); }
+
+      /* Hero — desk */
+      .desk {
+        padding: 72px 0 64px;
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 64px;
+        border-bottom: 1px solid var(--ink);
+      }
+      @media (max-width: 900px) { .desk { grid-template-columns: 1fr; gap: 36px; padding-top: 44px; } }
+
+      .kicker {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--stamp);
+        margin-bottom: 22px;
+      }
+      .kicker::before { content: "▣  "; }
+
+      h1.title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: clamp(48px, 7vw, 96px);
+        line-height: 0.96;
+        letter-spacing: -0.02em;
+        margin: 0 0 22px;
+        font-variation-settings: "opsz" 60;
+        text-wrap: balance;
+      }
+      h1.title .redacted {
+        background: var(--redact);
+        color: var(--redact);
+        padding: 0 14px 4px;
+        margin: 0 4px;
+        user-select: none;
+        font-family: var(--mono);
+        font-size: 0.86em;
+        letter-spacing: 0.05em;
+      }
+      h1.title em {
+        font-style: italic;
+        font-weight: 500;
+        color: var(--stamp);
+      }
+      .lede {
+        font-size: 19px;
+        max-width: 42ch;
+        color: var(--ink-soft);
+        margin: 0 0 24px;
+      }
+      .lede em { color: var(--ink); font-style: italic; }
+      .standfirst-credits {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+      }
+
+      /* Form — intake form */
+      .intake {
+        background: var(--paper);
+        border: 1px solid var(--ink);
+        padding: 0;
+        position: relative;
+      }
+      .intake-header {
+        background: var(--ink);
+        color: var(--manila);
+        padding: 12px 22px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+      }
+      .intake-header .id { color: var(--stamp-soft); }
+      .intake-body { padding: 26px 26px 28px; }
+
+      .field { display: grid; gap: 6px; }
+      .field + .field { margin-top: 18px; }
+      label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+      }
+      input, textarea, select {
+        appearance: none;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--ink);
+        padding: 8px 0 10px;
+        font-family: var(--mono);
+        font-size: 15px;
+        color: var(--ink);
+        outline: none;
+        border-radius: 0;
+        width: 100%;
+      }
+      textarea { font-family: var(--serif); font-size: 16px; min-height: 110px; resize: vertical; line-height: 1.5; }
+      input::placeholder, textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+      input:focus, textarea:focus, select:focus { border-color: var(--stamp); }
+
+      .depth-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        margin-top: 22px;
+        border: 1px solid var(--ink);
+      }
+      .depth-row label {
+        all: unset;
+        cursor: pointer;
+        text-align: center;
+        padding: 12px 8px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        border-right: 1px solid var(--ink);
+      }
+      .depth-row label:last-child { border-right: none; }
+      .depth-row input[type="radio"] { display: none; }
+      .depth-row input[type="radio"]:checked + label,
+      .depth-row label.active {
+        background: var(--ink);
+        color: var(--manila);
+      }
+
+      .submit {
+        margin-top: 22px;
+        display: flex;
+        gap: 0;
+        border: 1px solid var(--ink);
+      }
+      .submit button {
+        flex: 1;
+        background: var(--stamp);
+        color: var(--paper);
+        border: none;
+        padding: 16px 22px;
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.18s ease;
+      }
+      .submit button:hover { background: var(--ink); }
+      .submit button:disabled { background: var(--ink-faint); cursor: progress; }
+      .submit .meta {
+        flex: 0 0 auto;
+        background: var(--paper);
+        padding: 16px 18px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        display: flex; align-items: center;
+        border-left: 1px solid var(--ink);
+      }
+
+      .hints {
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--ink-faint);
+      }
+      .hints b {
+        font-weight: 500;
+        color: var(--stamp);
+        cursor: pointer;
+        margin-right: 12px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* Brief output */
+      .output { display: none; padding: 64px 0 40px; border-bottom: 1px solid var(--ink); }
+      .output.show { display: block; }
+      .stamp-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-bottom: 14px;
+      }
+      .stamp-row .badge {
+        color: var(--stamp);
+        border: 1.5px solid var(--stamp);
+        padding: 5px 10px 4px;
+        transform: rotate(-2deg);
+      }
+      .doc-headline {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-variation-settings: "opsz" 60;
+        font-size: clamp(34px, 5vw, 60px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin: 0 0 36px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid var(--ink);
+        text-wrap: balance;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 56px;
+        align-items: start;
+      }
+      @media (max-width: 980px) { .grid { grid-template-columns: 1fr; gap: 32px; } }
+
+      .section { margin-bottom: 32px; }
+      .section h3 {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--stamp);
+        margin: 0 0 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--ink);
+      }
+      .tldr {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 22px;
+        line-height: 1.4;
+        color: var(--ink);
+        font-weight: 400;
+        max-width: 60ch;
+      }
+      .tldr p + p { margin-top: 14px; }
+
+      .points { list-style: none; margin: 0; padding: 0; counter-reset: pt; max-width: 65ch; }
+      .points li {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 17px;
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .points li:last-child { border-bottom: none; }
+      .points li::before {
+        counter-increment: pt;
+        content: counter(pt, decimal-leading-zero);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--stamp);
+        padding-top: 4px;
+      }
+
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0;
+        border-top: 1px solid var(--ink);
+      }
+      .numbers .n {
+        padding: 16px 14px;
+        border-bottom: 1px solid var(--ink);
+        border-right: 1px solid var(--rule);
+      }
+      .numbers .n:last-child { border-right: none; }
+      .numbers .v {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-variation-settings: "opsz" 60;
+        font-size: 28px;
+        line-height: 1;
+        color: var(--stamp);
+        letter-spacing: -0.01em;
+      }
+      .numbers .c {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-top: 6px;
+        line-height: 1.4;
+      }
+
+      .entities { display: flex; flex-wrap: wrap; gap: 6px; }
+      .entities .e {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 5px 9px;
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+
+      .questions {
+        list-style: none; padding: 0; margin: 0;
+      }
+      .questions li {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 17px;
+        color: var(--ink-soft);
+        padding: 10px 0 10px 24px;
+        position: relative;
+      }
+      .questions li::before {
+        content: "?";
+        position: absolute; left: 0; top: 8px;
+        font-family: var(--mono); font-style: normal;
+        color: var(--stamp);
+        font-weight: 700;
+      }
+
+      .source-card {
+        background: var(--manila-deep);
+        border: 1px solid var(--ink);
+        padding: 18px 20px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .source-card .row {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 12px;
+        padding: 4px 0;
+      }
+      .source-card .k {
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+      }
+      .source-card .v { word-break: break-all; color: var(--ink); }
+      .source-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .source-actions button {
+        background: transparent; color: var(--ink);
+        border: 1px solid var(--ink);
+        padding: 8px 12px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .source-actions button:hover { background: var(--ink); color: var(--manila); }
+      .source-actions button.copied { background: var(--stamp); color: var(--paper); border-color: var(--stamp); }
+
+      /* Skeleton */
+      .processing { display: grid; gap: 12px; padding: 8px 0; }
+      .processing .row {
+        height: 14px;
+        background: linear-gradient(90deg, var(--manila-deep) 0%, var(--rule) 50%, var(--manila-deep) 100%);
+        background-size: 200% 100%;
+        animation: scan 1.6s ease-in-out infinite;
+      }
+      .processing .heading { height: 28px; width: 60%; margin-bottom: 12px; }
+      .processing .s { width: 30%; } .processing .m { width: 65%; } .processing .l { width: 92%; }
+      @keyframes scan {
+        0% { background-position: 200% 0; } 100% { background-position: -200% 0; }
+      }
+
+      .error {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--stamp);
+        border: 2px solid var(--stamp);
+        padding: 16px 20px;
+        background: var(--paper);
+      }
+      .error b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      /* Pricing */
+      .rates { padding: 64px 0 88px; display: grid; grid-template-columns: 5fr 7fr; gap: 56px; }
+      @media (max-width: 880px) { .rates { grid-template-columns: 1fr; padding: 40px 0 56px; } }
+      .rates h2 {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-variation-settings: "opsz" 60;
+        font-size: clamp(32px, 4.4vw, 52px);
+        line-height: 1.02;
+        letter-spacing: -0.018em;
+        margin: 0 0 14px;
+      }
+      .rates h2 em { font-style: italic; color: var(--stamp); }
+      .rate-table { border-top: 2px solid var(--ink); }
+      .rate {
+        display: grid;
+        grid-template-columns: 70px 1fr 220px 110px;
+        gap: 24px;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--ink);
+        align-items: baseline;
+      }
+      @media (max-width: 700px) {
+        .rate { grid-template-columns: 60px 1fr 90px; }
+        .rate .desc { grid-column: 1 / -1; padding-left: 60px; margin-top: -8px; }
+      }
+      .rate .no {
+        font-family: var(--mono); font-size: 12px;
+        letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--stamp);
+      }
+      .rate .name {
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 36;
+        font-weight: 600;
+        font-size: 26px;
+      }
+      .rate .name small {
+        display: block;
+        font-family: var(--mono);
+        font-size: 10px; font-weight: 400;
+        letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-top: 4px;
+      }
+      .rate .desc { font-size: 15px; color: var(--ink-soft); }
+      .rate .price {
+        text-align: right;
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 60;
+        font-weight: 700;
+        font-size: 28px;
+      }
+      .rate .price small {
+        display: block; font-family: var(--mono); font-weight: 400;
+        font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--ink-faint); margin-top: 2px;
+      }
+      .rate.featured { background: var(--paper); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+
+      footer.colophon {
+        border-top: 1px solid var(--ink);
+        padding: 16px clamp(20px, 4vw, 56px);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        display: flex;
+        justify-content: space-between;
+      }
+      footer.colophon b { color: var(--stamp); font-weight: 500; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+      }
+
+      /* --- Optional label suffix ------------------------------------ */
+      label .opt {
+        font-family: var(--serif); font-style: italic; font-weight: 400;
+        text-transform: none; letter-spacing: 0; color: var(--ink-faint);
+      }
+
+      /* --- Counterpoint checkbox ------------------------------------ */
+      .check-row { display: flex; gap: 10px; align-items: center; cursor: pointer; user-select: none; margin-top: 16px; }
+      .check-row input { position: absolute; opacity: 0; pointer-events: none; }
+      .check-row .cm {
+        width: 16px; height: 16px; border: 1.5px solid var(--ink); background: var(--paper);
+        flex-shrink: 0; position: relative;
+      }
+      .check-row input:checked + .cm { background: var(--stamp); border-color: var(--stamp); }
+      .check-row input:checked + .cm::after {
+        content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center;
+        color: var(--paper); font-family: var(--mono); font-size: 12px; font-weight: 700; top: -1px;
+      }
+      .check-row .ct { font-family: var(--serif); font-size: 14px; color: var(--ink-soft); }
+      .check-row .ct em { color: var(--ink); font-style: italic; }
+
+      /* --- Lens echo card ------------------------------------------- */
+      .lens-card {
+        background: var(--manila-deep);
+        border-left: 3px solid var(--stamp);
+        padding: 14px 18px;
+        font-family: var(--serif);
+        font-style: italic;
+        color: var(--ink);
+        font-size: 16px;
+      }
+      .lens-card::before {
+        content: "Through:"; font-style: normal; font-family: var(--mono);
+        font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--stamp); display: block; margin-bottom: 4px;
+      }
+
+      /* --- Section subtitle (counterpoint header) ------------------- */
+      .section h3 .sub {
+        font-family: var(--serif); font-style: italic; font-weight: 400;
+        text-transform: none; letter-spacing: 0; color: var(--ink-faint);
+        font-size: 12px; margin-left: 4px;
+      }
+
+      /* --- Counterpoint card ---------------------------------------- */
+      .counter-card {
+        background: var(--paper);
+        border: 1px dashed var(--ink);
+        padding: 16px 20px;
+        font-family: var(--serif);
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--ink);
+        position: relative;
+      }
+      .counter-card::before {
+        content: "OBJECTIO"; position: absolute; top: -10px; left: 18px;
+        font-family: var(--mono); font-size: 9px; letter-spacing: 0.28em;
+        background: var(--manila); padding: 0 8px; color: var(--ink-soft);
+      }
+
+      /* --- Action items --------------------------------------------- */
+      .actions { list-style: none; margin: 0; padding: 0; }
+      .actions li {
+        display: grid; grid-template-columns: 28px 1fr; gap: 12px;
+        padding: 10px 0; border-bottom: 1px solid var(--rule);
+        font-family: var(--serif); font-size: 16px; color: var(--ink);
+      }
+      .actions li::before {
+        content: "\25A1"; font-family: var(--mono); color: var(--stamp);
+        font-size: 18px; line-height: 1;
+      }
+      .actions li:last-child { border-bottom: none; }
+
+      /* --- Confidence badge on key points --------------------------- */
+      .points li .pt { display: block; grid-column: 2; }
+      .points li .conf {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 6px;
+        font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em;
+        text-transform: uppercase; padding: 2px 7px;
+        border: 1px solid var(--rule); color: var(--ink-faint);
+      }
+      .points li .conf.high { color: oklch(40% 0.12 158); border-color: oklch(60% 0.12 158); }
+      .points li .conf.medium { color: oklch(45% 0.14 70); border-color: oklch(70% 0.12 70); }
+      .points li .conf.low { color: var(--stamp); border-color: var(--stamp); }
+
+      /* --- Stance card ---------------------------------------------- */
+      .stance-card {
+        border: 1px solid var(--ink);
+        padding: 14px 16px;
+        background: var(--paper);
+      }
+      .stance-card .label {
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+        text-transform: uppercase; padding: 3px 9px;
+        display: inline-block; border: 1px solid var(--ink); color: var(--ink);
+        margin-bottom: 8px;
+      }
+      .stance-card .label.bullish { background: oklch(80% 0.14 158); border-color: oklch(50% 0.14 158); color: oklch(28% 0.10 158); }
+      .stance-card .label.bearish { background: var(--stamp-soft); border-color: var(--stamp); color: var(--stamp); }
+      .stance-card .label.mixed { background: oklch(86% 0.10 90); border-color: oklch(56% 0.14 90); color: oklch(34% 0.12 70); }
+      .stance-card .label.neutral { background: var(--manila-deep); }
+      .stance-card .note { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 14px; }
+
+      /* --- File cabinet drawer -------------------------------------- */
+      .cabinet-tab {
+        position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+        background: var(--ink); color: var(--manila);
+        border: none; padding: 16px 12px; cursor: pointer;
+        writing-mode: vertical-rl;
+        font-family: var(--mono); font-size: 11px;
+        letter-spacing: 0.24em; text-transform: uppercase;
+        z-index: 30; transition: background 0.18s;
+      }
+      .cabinet-tab:hover { background: var(--stamp); }
+      .cabinet-tab .pip {
+        writing-mode: horizontal-tb; display: inline-block;
+        background: var(--stamp); color: var(--paper);
+        font-size: 10px; padding: 1px 7px; margin-top: 8px;
+        min-width: 18px; text-align: center;
+      }
+      .cabinet-saved {
+        writing-mode: horizontal-tb; display: block;
+        margin: 6px auto 0; font-size: 9px; opacity: 0.85;
+        letter-spacing: 0.12em; max-width: 40px; text-align: center;
+      }
+      .scrim { position: fixed; inset: 0; background: oklch(20% 0.02 60 / 0.4);
+        opacity: 0; pointer-events: none; transition: opacity 0.24s ease; z-index: 35; }
+      .scrim.open { opacity: 1; pointer-events: auto; }
+      .cabinet {
+        position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 92vw);
+        background: var(--manila); border-left: 1px solid var(--ink);
+        box-shadow: -8px 0 0 0 var(--ink);
+        transform: translateX(105%); transition: transform 0.32s cubic-bezier(0.22,1,0.36,1);
+        z-index: 40; display: flex; flex-direction: column;
+      }
+      .cabinet.open { transform: translateX(0); }
+      .cabinet-head {
+        padding: 22px 26px 14px; border-bottom: 1px solid var(--ink);
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      .cabinet-head h3 {
+        font-family: var(--serif); font-weight: 700;
+        font-variation-settings: "opsz" 60; font-size: 30px; margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .cabinet-close {
+        background: transparent; border: none; cursor: pointer;
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+        text-transform: uppercase; color: var(--ink-soft);
+      }
+      .cabinet-close:hover { color: var(--stamp); }
+      .cabinet-stats {
+        padding: 12px 26px; font-family: var(--mono);
+        font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--ink-soft); border-bottom: 1px solid var(--rule);
+        display: flex; justify-content: space-between;
+      }
+      .cabinet-stats b { color: var(--stamp); font-weight: 600; }
+      .cabinet-body { flex: 1; overflow-y: auto; padding: 14px 22px 24px; }
+      .cabinet-empty { font-family: var(--serif); font-style: italic; color: var(--ink-faint); padding: 24px 0; line-height: 1.5; }
+      .cab-item {
+        padding: 14px; border: 1px solid var(--rule); margin-bottom: 10px;
+        background: var(--paper); cursor: pointer;
+        transition: border-color 0.16s, background 0.16s;
+      }
+      .cab-item:hover { border-color: var(--ink); }
+      .cab-item.pinned { border-color: var(--stamp); background: var(--stamp-soft); }
+      .cab-headline { font-family: var(--serif); font-weight: 600; font-variation-settings: "opsz" 24; font-size: 15px; color: var(--ink); margin-bottom: 6px; line-height: 1.3; }
+      .cab-meta { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+      .cab-meta b { color: var(--stamp); }
+      .cab-actions { display: flex; gap: 6px; }
+      .cab-actions button {
+        background: transparent; border: 1px solid var(--rule);
+        padding: 4px 8px; font-family: var(--mono); font-size: 9px;
+        letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft);
+        cursor: pointer;
+      }
+      .cab-actions button:hover { border-color: var(--ink); color: var(--ink); }
+      .cab-actions .pin.on { background: var(--stamp); color: var(--paper); border-color: var(--stamp); }
+
+      /* --- Expanded source actions ---------------------------------- */
+      .source-actions button.flat { background: transparent; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="classification">— Eyes only · prepared for the reader —</div>
+      <div class="filelabel">
+        <div>File no. b-04-19-2026</div>
+        <div class="center">Brief<b>.</b></div>
+        <div class="right">Desk: open intelligence</div>
+      </div>
+
+      <main class="page">
+        <section class="desk">
+          <div>
+            <div class="kicker">An intelligence desk for everything you don't have time to read</div>
+            <h1 class="title">
+              The 30-page report,<br />
+              read in <em>thirty seconds</em>.
+            </h1>
+            <p class="lede">
+              Drop a URL or paste the source. Brief returns a structured executive summary — claim, key points, the numbers that matter, and the questions you should be asking next. <em>Written for analysts, consultants, and anyone whose inbox knows their guilt.</em>
+            </p>
+            <div class="standfirst-credits">Set in Source Serif &amp; JetBrains Mono · Composed by Groq Llama 3.3</div>
+          </div>
+
+          <form id="form" class="intake" autocomplete="off">
+            <div class="intake-header">
+              <span>Intake form</span>
+              <span class="id">FORM B-1 · REV. 04</span>
+            </div>
+            <div class="intake-body">
+              <div class="field">
+                <label for="url">Source URL</label>
+                <input id="url" name="url" placeholder="https://…" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="text">…or paste the material directly</label>
+                <textarea id="text" name="text" placeholder="Paste an article, a memo, a press release, the body of a long email."></textarea>
+              </div>
+              <div class="field">
+                <label for="lens">Read it through this lens <span class="opt">(optional)</span></label>
+                <input id="lens" name="lens" placeholder="What this means for a B2B SaaS founder, or: implications for compliance teams…" />
+              </div>
+              <div class="depth-row" id="depthRow">
+                <input type="radio" name="depth" id="d-glance" value="glance" />
+                <label for="d-glance">At a glance</label>
+                <input type="radio" name="depth" id="d-brief" value="brief" checked />
+                <label for="d-brief">Brief</label>
+                <input type="radio" name="depth" id="d-deep" value="deep" />
+                <label for="d-deep">Deep dive</label>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="counterpoint" />
+                <span class="cm"></span>
+                <span class="ct">Also draft the <em>strongest counterpoint</em> a skeptic would raise</span>
+              </label>
+              <div class="submit">
+                <button id="go" type="submit">▶  Compile the brief</button>
+                <div class="meta" id="metaTime">≈ 6s</div>
+              </div>
+              <div class="hints">
+                Try:
+                <b data-url="https://en.wikipedia.org/wiki/General_Data_Protection_Regulation">GDPR</b>
+                <b data-url="https://en.wikipedia.org/wiki/Bretton_Woods_system">Bretton Woods</b>
+                <b data-url="https://en.wikipedia.org/wiki/Ozempic">Ozempic</b>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="output" id="output">
+          <div class="stamp-row">
+            <span id="depthBadge">— Intelligence brief —</span>
+            <span class="badge" id="classifBadge">Declassified</span>
+          </div>
+          <h2 class="doc-headline" id="headline">Compiling…</h2>
+
+          <div class="grid">
+            <div>
+              <div class="section" id="lensCard" hidden>
+                <h3>Read through</h3>
+                <div class="lens-card" id="lensEcho"></div>
+              </div>
+              <div class="section">
+                <h3>The takeaway</h3>
+                <div class="tldr" id="tldr"></div>
+              </div>
+
+              <div class="section">
+                <h3>Key points</h3>
+                <ol class="points" id="points"></ol>
+              </div>
+
+              <div class="section" id="counterSection" hidden>
+                <h3>Counterpoint <span class="sub">— the strongest argument against</span></h3>
+                <div class="counter-card" id="counterBody"></div>
+              </div>
+
+              <div class="section" id="actionSection" hidden>
+                <h3>Do this next</h3>
+                <ul class="actions" id="actions"></ul>
+              </div>
+
+              <div class="section" id="qSection">
+                <h3>Questions to ask next</h3>
+                <ul class="questions" id="questions"></ul>
+              </div>
+            </div>
+
+            <aside>
+              <div class="section" id="stanceSection" hidden>
+                <h3>Stance of the source</h3>
+                <div class="stance-card" id="stance"></div>
+              </div>
+              <div class="section">
+                <h3>By the numbers</h3>
+                <div class="numbers" id="numbers"></div>
+              </div>
+              <div class="section">
+                <h3>Named</h3>
+                <div class="entities" id="entities"></div>
+              </div>
+              <div class="section">
+                <h3>Source</h3>
+                <div class="source-card" id="sourceCard"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="rates">
+          <div>
+            <div class="kicker" style="margin-bottom: 14px;">Subscription · for desks that read a lot</div>
+            <h2>Pennies per page.<br /><em>Hours back per week.</em></h2>
+            <p class="lede" style="font-size: 16px;">Each brief costs us roughly a tenth of a cent to compile. Below covers the desk: the templates, the integrations, the audit trail.</p>
+          </div>
+          <div class="rate-table">
+            <div class="rate">
+              <div class="no">PLAN A</div>
+              <div class="name">Reader<small>For one curious mind</small></div>
+              <div class="desc">100 briefs · public URLs &amp; paste · Markdown export.</div>
+              <div class="price">$19<small>per month</small></div>
+            </div>
+            <div class="rate featured">
+              <div class="no">PLAN B</div>
+              <div class="name">Desk<small>The consultant's standard</small></div>
+              <div class="desc">2 000 briefs · PDF upload · Notion / Slack delivery · saved house style.</div>
+              <div class="price">$79<small>per seat / mo</small></div>
+            </div>
+            <div class="rate">
+              <div class="no">PLAN C</div>
+              <div class="name">Bureau<small>For research firms</small></div>
+              <div class="desc">Unlimited · API · SSO · private models · audit log.</div>
+              <div class="price">$399<small>per month</small></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">
+        <div>Brief · An experiment by the <b>Spool</b> studio</div>
+        <div>Eyes only</div>
+      </footer>
+    </div>
+
+    <button class="cabinet-tab" id="cabinetTab">The file cabinet <span class="pip" id="cabPip">0</span><span class="cabinet-saved" id="cabSavedTab"></span></button>
+    <div class="scrim" id="scrim"></div>
+    <aside class="cabinet" id="cabinet" aria-label="File cabinet">
+      <div class="cabinet-head">
+        <h3>File cabinet</h3>
+        <button class="cabinet-close" id="cabinetClose">Close ✕</button>
+      </div>
+      <div class="cabinet-stats">
+        <span><b id="cabFiled">0</b> filed</span>
+        <span>Reading time saved · <b id="cabSaved">0 min</b></span>
+      </div>
+      <div class="cabinet-body" id="cabinetBody">
+        <div class="cabinet-empty">No briefs filed yet. Compile one and it'll be filed here.</div>
+      </div>
+    </aside>
+
+    <script>
+      const form = document.getElementById("form");
+      const output = document.getElementById("output");
+      const headline = document.getElementById("headline");
+      const tldr = document.getElementById("tldr");
+      const points = document.getElementById("points");
+      const numbers = document.getElementById("numbers");
+      const entities = document.getElementById("entities");
+      const questions = document.getElementById("questions");
+      const qSection = document.getElementById("qSection");
+      const sourceCard = document.getElementById("sourceCard");
+      const goBtn = document.getElementById("go");
+      const metaTime = document.getElementById("metaTime");
+      const depthBadge = document.getElementById("depthBadge");
+      const lensCard = document.getElementById("lensCard");
+      const lensEcho = document.getElementById("lensEcho");
+      const counterSection = document.getElementById("counterSection");
+      const counterBody = document.getElementById("counterBody");
+      const actionSection = document.getElementById("actionSection");
+      const actions = document.getElementById("actions");
+      const stanceSection = document.getElementById("stanceSection");
+      const stanceEl = document.getElementById("stance");
+      const cabinetTab = document.getElementById("cabinetTab");
+      const cabinetClose = document.getElementById("cabinetClose");
+      const cabinet = document.getElementById("cabinet");
+      const scrim = document.getElementById("scrim");
+      const cabinetBody = document.getElementById("cabinetBody");
+      const cabPip = document.getElementById("cabPip");
+      const cabFiled = document.getElementById("cabFiled");
+      const cabSaved = document.getElementById("cabSaved");
+      const cabSavedTab = document.getElementById("cabSavedTab");
+      let last = null;
+
+      const DEPTH_LABEL = {
+        glance: "— At a glance —",
+        brief: "— Intelligence brief —",
+        deep: "— Deep dive —",
+      };
+
+      document.querySelectorAll(".hints b").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.getElementById("url").value = b.dataset.url;
+          form.requestSubmit();
+        });
+      });
+
+      // --- File cabinet ----------------------------------------------
+      const CAB_KEY = "brief:cabinet:v1";
+      function loadCab() { try { return JSON.parse(localStorage.getItem(CAB_KEY) || "[]"); } catch { return []; } }
+      function saveCab(items) { try { localStorage.setItem(CAB_KEY, JSON.stringify(items.slice(0, 60))); } catch {} }
+      function fileBrief(rec) {
+        const items = loadCab();
+        items.unshift({ id: "b_" + Date.now() + "_" + Math.random().toString(36).slice(2,7), at: Date.now(), pinned: false, ...rec });
+        items.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+        saveCab(items); renderCab();
+      }
+      function pinBrief(id) {
+        const items = loadCab().map(x => x.id === id ? { ...x, pinned: !x.pinned } : x);
+        items.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+        saveCab(items); renderCab();
+      }
+      function delBrief(id) { saveCab(loadCab().filter(x => x.id !== id)); renderCab(); }
+      function relTime(ts) {
+        const s = (Date.now() - ts) / 1000;
+        if (s < 60) return "just now";
+        if (s < 3600) return Math.floor(s / 60) + " min ago";
+        if (s < 86400) return Math.floor(s / 3600) + " hr ago";
+        return Math.floor(s / 86400) + " days ago";
+      }
+      function fmtSaved(words) {
+        const min = Math.round(words / 230);
+        if (min < 60) return min + " min";
+        const hr = Math.floor(min / 60);
+        return hr + "h " + (min % 60) + "m";
+      }
+      function renderCab() {
+        const items = loadCab();
+        cabPip.textContent = items.length;
+        cabFiled.textContent = items.length;
+        const totalWords = items.reduce((sum, it) => sum + (it.source_words || 0), 0);
+        cabSaved.textContent = fmtSaved(totalWords);
+        cabSavedTab.textContent = items.length ? fmtSaved(totalWords) : "";
+        if (!items.length) {
+          cabinetBody.innerHTML = `<div class="cabinet-empty">No briefs filed yet. Compile one and it'll be filed here.</div>`;
+          return;
+        }
+        cabinetBody.innerHTML = items.map(it => `
+          <div class="cab-item${it.pinned?" pinned":""}" data-id="${it.id}">
+            <div class="cab-headline">${esc(it.headline || "(untitled)")}</div>
+            <div class="cab-meta"><b>${esc(it.depth || "brief")}</b> · ${esc((it.source_words||0).toLocaleString())} words · ${esc(relTime(it.at))}</div>
+            <div class="cab-actions">
+              <button class="pin${it.pinned?" on":""}" data-pin="${it.id}">${it.pinned?"★ Pinned":"☆ Pin"}</button>
+              <button data-del="${it.id}">Discard</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      cabinetBody.addEventListener("click", (e) => {
+        const pinId = e.target?.dataset?.pin;
+        const delId = e.target?.dataset?.del;
+        if (pinId) { e.stopPropagation(); pinBrief(pinId); return; }
+        if (delId) { e.stopPropagation(); delBrief(delId); return; }
+        const item = e.target.closest?.(".cab-item");
+        if (item) {
+          const it = loadCab().find(x => x.id === item.dataset.id);
+          if (it && it.payload) { renderBrief(it.payload); closeCab(); }
+        }
+      });
+      function openCab() { cabinet.classList.add("open"); scrim.classList.add("open"); }
+      function closeCab() { cabinet.classList.remove("open"); scrim.classList.remove("open"); }
+      cabinetTab.addEventListener("click", openCab);
+      cabinetClose.addEventListener("click", closeCab);
+      scrim.addEventListener("click", closeCab);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCab(); });
+      renderCab();
+
+      // --- Render brief ----------------------------------------------
+      function renderBrief(data) {
+        last = data;
+        output.classList.add("show");
+        depthBadge.textContent = DEPTH_LABEL[data.meta?.depth] || DEPTH_LABEL.brief;
+        headline.textContent = data.headline || "(no headline)";
+
+        if (data.meta?.lens) {
+          lensCard.hidden = false;
+          lensEcho.textContent = data.meta.lens;
+        } else {
+          lensCard.hidden = true;
+        }
+
+        tldr.innerHTML = (data.tldr || []).map(s => `<p>${esc(s)}</p>`).join("");
+
+        // Key points (with confidence)
+        const kp = (data.key_points || []).map(p => {
+          if (typeof p === "string") return { point: p, confidence: "" };
+          return { point: p.point || "", confidence: (p.confidence || "").toLowerCase() };
+        });
+        points.innerHTML = kp.map(p => `
+          <li><span class="pt">${esc(p.point)}</span>${p.confidence ? `<span class="conf ${p.confidence}">Confidence · ${esc(p.confidence)}</span>` : ""}</li>
+        `).join("");
+
+        // Counterpoint
+        if (data.counterpoint) {
+          counterSection.hidden = false;
+          counterBody.textContent = data.counterpoint;
+        } else { counterSection.hidden = true; }
+
+        // Actions
+        if (data.action_items && data.action_items.length) {
+          actionSection.hidden = false;
+          actions.innerHTML = data.action_items.map(a => `<li>${esc(a)}</li>`).join("");
+        } else { actionSection.hidden = true; }
+
+        // Stance
+        if (data.stance && data.stance.label) {
+          stanceSection.hidden = false;
+          const lab = (data.stance.label || "neutral").toLowerCase();
+          stanceEl.innerHTML = `<div class="label ${esc(lab)}">${esc(lab)}</div><div class="note">${esc(data.stance.note || "")}</div>`;
+        } else { stanceSection.hidden = true; }
+
+        // Numbers
+        numbers.innerHTML = (data.numbers || []).slice(0, 6).map(n =>
+          `<div class="n"><div class="v">${esc(n.value)}</div><div class="c">${esc(n.context)}</div></div>`
+        ).join("") || `<div class="n" style="border-right:none"><div class="c">No standalone numbers in source.</div></div>`;
+
+        // Entities
+        entities.innerHTML = (data.entities || []).map(e => `<span class="e">${esc(e)}</span>`).join("") || `<span class="e" style="border-style:dashed">none extracted</span>`;
+
+        // Questions
+        if (data.questions && data.questions.length) {
+          qSection.style.display = "";
+          questions.innerHTML = data.questions.map(q => `<li>${esc(q)}</li>`).join("");
+        } else { qSection.style.display = "none"; }
+
+        // Source card with expanded actions
+        const m = data.meta || {};
+        sourceCard.innerHTML = `
+          <div class="row"><span class="k">Source</span><span class="v">${esc(m.source || "")}</span></div>
+          <div class="row"><span class="k">Title</span><span class="v">${esc(m.title || "")}</span></div>
+          <div class="row"><span class="k">Read</span><span class="v">${(m.source_words||0).toLocaleString()} words → ${Math.round((m.ms||0)/100)/10}s</span></div>
+          <div class="row"><span class="k">Saved</span><span class="v">~${fmtSaved(m.source_words||0)} of reading time</span></div>
+          <div class="source-actions">
+            <button data-act="md">Copy Markdown</button>
+            <button data-act="json">Copy JSON</button>
+            <button data-act="email">Copy as email</button>
+            <button data-act="html">Download HTML</button>
+          </div>
+        `;
+        sourceCard.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => doExport(b, b.dataset.act)));
+      }
+
+      // --- Submit ------------------------------------------------------
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("url").value.trim();
+        const text = document.getElementById("text").value.trim();
+        const lens = document.getElementById("lens").value.trim();
+        const counterpoint = document.getElementById("counterpoint").checked;
+        const depth = document.querySelector('input[name="depth"]:checked').value;
+        if (!url && !text) { alert("Add a URL or paste the source."); return; }
+
+        output.classList.add("show");
+        depthBadge.textContent = DEPTH_LABEL[depth];
+        headline.textContent = "Compiling brief…";
+        lensCard.hidden = !lens;
+        if (lens) lensEcho.textContent = lens;
+        counterSection.hidden = true; actionSection.hidden = true; stanceSection.hidden = true;
+        tldr.innerHTML = `<div class="processing"><div class="row heading"></div><div class="row l"></div><div class="row m"></div></div>`;
+        points.innerHTML = `<div class="processing"><div class="row l"></div><div class="row m"></div><div class="row l"></div><div class="row s"></div><div class="row m"></div></div>`;
+        numbers.innerHTML = ""; entities.innerHTML = ""; questions.innerHTML = "";
+        sourceCard.innerHTML = `<div class="row"><span class="k">Status</span><span class="v">Reading source…</span></div>`;
+        goBtn.disabled = true;
+        const ot = goBtn.textContent;
+        goBtn.textContent = "▣  Reading the source…";
+
+        const t0 = performance.now();
+        try {
+          const res = await fetch("/api/summarize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, text, depth, lens, counterpoint }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Could not compile.");
+          renderBrief(data);
+          fileBrief({
+            headline: data.headline,
+            depth: data.meta?.depth,
+            source_words: data.meta?.source_words || 0,
+            payload: data,
+          });
+          metaTime.textContent = `${Math.round((performance.now() - t0) / 100) / 10}s`;
+          output.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+          headline.textContent = "Could not compile";
+          tldr.innerHTML = `<div class="error"><b>Source rejected</b>${esc(err.message)}</div>`;
+          points.innerHTML = ""; numbers.innerHTML = ""; entities.innerHTML = "";
+          questions.innerHTML = ""; sourceCard.innerHTML = "";
+        } finally {
+          goBtn.disabled = false;
+          goBtn.textContent = ot;
+        }
+      });
+
+      // --- Exports ----------------------------------------------------
+      function doExport(btn, kind) {
+        if (!last) return;
+        const flash = (label) => {
+          const orig = btn.textContent;
+          btn.classList.add("copied");
+          btn.textContent = label;
+          setTimeout(() => { btn.classList.remove("copied"); btn.textContent = orig; }, 1400);
+        };
+        if (kind === "md") { navigator.clipboard.writeText(toMarkdown(last)); flash("Copied"); }
+        else if (kind === "json") { navigator.clipboard.writeText(JSON.stringify(last, null, 2)); flash("Copied JSON"); }
+        else if (kind === "email") { navigator.clipboard.writeText(toEmail(last)); flash("Email copied"); }
+        else if (kind === "html") { downloadHTML(last); flash("Downloaded"); }
+      }
+
+      function toMarkdown(d) {
+        const sec = (h, body) => `## ${h}\n\n${body}\n\n`;
+        const kp = (d.key_points || []).map((p,i) => {
+          if (typeof p === "string") return `${i+1}. ${p}`;
+          return `${i+1}. ${p.point}${p.confidence ? ` _(confidence: ${p.confidence})_` : ""}`;
+        }).join("\n");
+        return `# ${d.headline}\n\n` +
+          (d.meta?.lens ? `> _Read through:_ ${d.meta.lens}\n\n` : "") +
+          sec("Takeaway", (d.tldr||[]).join(" ")) +
+          sec("Key points", kp) +
+          (d.counterpoint ? sec("Counterpoint", d.counterpoint) : "") +
+          (d.action_items?.length ? sec("Do this next", d.action_items.map(a=>`- [ ] ${a}`).join("\n")) : "") +
+          (d.stance?.label ? sec("Stance", `**${d.stance.label}** — ${d.stance.note||""}`) : "") +
+          (d.numbers?.length ? sec("By the numbers", d.numbers.map(n=>`- **${n.value}** — ${n.context}`).join("\n")) : "") +
+          (d.entities?.length ? sec("Named", d.entities.join(", ")) : "") +
+          (d.questions?.length ? sec("Questions to ask next", d.questions.map(q=>`- ${q}`).join("\n")) : "") +
+          `---\n_Source: ${d.meta?.source || ""}_`;
+      }
+      function toEmail(d) {
+        const lines = [];
+        lines.push(`Subject: ${d.headline}`);
+        lines.push("");
+        lines.push((d.tldr || []).join(" "));
+        lines.push("");
+        lines.push("Key points:");
+        (d.key_points || []).forEach((p, i) => {
+          const pt = typeof p === "string" ? p : p.point;
+          lines.push(`  ${i+1}. ${pt}`);
+        });
+        if (d.action_items?.length) {
+          lines.push("");
+          lines.push("Suggested next steps:");
+          d.action_items.forEach(a => lines.push(`  • ${a}`));
+        }
+        lines.push("");
+        lines.push(`Source: ${d.meta?.source || ""}`);
+        return lines.join("\n");
+      }
+      function downloadHTML(d) {
+        const escH = (s) => esc(s);
+        const kp = (d.key_points || []).map(p => {
+          const pt = typeof p === "string" ? p : p.point;
+          const conf = typeof p === "string" ? "" : p.confidence;
+          return `<li>${escH(pt)}${conf ? ` <em style="color:#888;font-size:.85em">(confidence: ${escH(conf)})</em>` : ""}</li>`;
+        }).join("");
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escH(d.headline)}</title>
+<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;color:#222;line-height:1.55}h1{font-size:32px;border-bottom:2px solid #222;padding-bottom:12px}h2{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#a83a1c;margin-top:32px}.tldr{font-style:italic;font-size:18px;color:#444}ol{padding-left:20px}li{margin:8px 0}.counter{border-left:3px dashed #a83a1c;padding:12px 16px;background:#faf5e8;font-style:italic}hr{border:none;border-top:1px solid #ccc;margin:32px 0}.meta{font-size:12px;color:#888}</style></head><body>
+<h1>${escH(d.headline)}</h1>
+${d.meta?.lens ? `<p class="meta"><strong>Read through:</strong> ${escH(d.meta.lens)}</p>` : ""}
+<h2>The takeaway</h2><p class="tldr">${(d.tldr||[]).map(escH).join("</p><p class='tldr'>")}</p>
+<h2>Key points</h2><ol>${kp}</ol>
+${d.counterpoint ? `<h2>Counterpoint</h2><div class="counter">${escH(d.counterpoint)}</div>` : ""}
+${d.action_items?.length ? `<h2>Do this next</h2><ul>${d.action_items.map(a=>`<li>${escH(a)}</li>`).join("")}</ul>` : ""}
+${d.stance?.label ? `<h2>Stance</h2><p><strong>${escH(d.stance.label)}</strong> — ${escH(d.stance.note||"")}</p>` : ""}
+${d.numbers?.length ? `<h2>By the numbers</h2><ul>${d.numbers.map(n=>`<li><strong>${escH(n.value)}</strong> — ${escH(n.context)}</li>`).join("")}</ul>` : ""}
+${d.entities?.length ? `<h2>Named</h2><p>${d.entities.map(escH).join(", ")}</p>` : ""}
+${d.questions?.length ? `<h2>Questions to ask next</h2><ul>${d.questions.map(q=>`<li>${escH(q)}</li>`).join("")}</ul>` : ""}
+<hr/><p class="meta">Source: ${escH(d.meta?.source||"")} · Compiled by Brief</p>
+</body></html>`;
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (d.headline || "brief").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) + ".html";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+      }
+    </script>
+  </body>
+</html>
